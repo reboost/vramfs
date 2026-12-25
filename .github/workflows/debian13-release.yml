@@ -8,6 +8,9 @@ on:
         required: false
         default: master
         type: string
+  pull_request:
+    branches:
+      - master
   push:
     tags:
       - 'v*'
@@ -28,6 +31,7 @@ jobs:
           set -euxo pipefail
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            bash \
             build-essential \
             ca-certificates \
             file \
@@ -134,8 +138,9 @@ jobs:
             -C dist -czf "dist/$archive" package
           (cd dist && sha256sum "$archive" > "$archive.sha256")
           tar -tzvf "dist/$archive"
-          tar -xOf "dist/$archive" package/vramfs > /tmp/vramfs-from-archive
-          test -x /tmp/vramfs-from-archive
+          mkdir -p /tmp/vramfs-archive-check
+          tar -xzf "dist/$archive" -C /tmp/vramfs-archive-check
+          test -x /tmp/vramfs-archive-check/package/vramfs
           (cd dist && sha256sum --check "$archive.sha256")
 
       - name: Upload build artifacts
