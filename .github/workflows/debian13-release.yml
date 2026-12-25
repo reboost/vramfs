@@ -58,6 +58,9 @@ jobs:
         run: |
           set -euxo pipefail
           test "$(dpkg --print-architecture)" = amd64
+          # The Debian container runs as root while checkout files are owned by
+          # the hosted runner. Mark only this workspace safe for Git metadata reads.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
           export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$PWD=."
           export CXXFLAGS="${CXXFLAGS:-} -ffile-prefix-map=$PWD=."
